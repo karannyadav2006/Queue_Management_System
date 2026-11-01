@@ -1,0 +1,43 @@
+
+export const counters = [
+  {
+    id: 1,
+    name: "Fee Counter",
+    description: "Fee submission and related queries.",
+    waiting: 12,
+    status: "Open",
+    icon: "wallet",
+    iconBg: "bg-blue-100",
+    iconColor: "text-blue-700",
+  },
+  {
+    id: 2,
+    name: "Scholarship Section",
+    description: "Scholarship forms and documents.",
+    waiting: 8,
+    status: "Open",
+    icon: "graduation",
+    iconBg: "bg-purple-100",
+    iconColor: "text-purple-700",
+  },
+  {
+    id: 3,
+    name: "Biometric Counter",
+    description: "Student biometric verification.",
+    waiting: 5,
+    status: "Open",
+    icon: "fingerprint",
+    iconBg: "bg-green-100",
+    iconColor: "text-green-700",
+  },
+  {
+    id: 4,
+    name: "Degree & Forms",
+    description: "Degree collection and form submission.",
+    waiting: 15,
+    status: "Open",
+    icon: "file",
+    iconBg: "bg-orange-100",
+    iconColor: "text-orange-700",
+  },
+];
