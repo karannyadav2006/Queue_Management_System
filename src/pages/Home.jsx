@@ -3,9 +3,10 @@ import { Clock3, UsersRound, ShieldCheck } from "lucide-react";
 import Navbar from "../components/Navbar";
 import CounterCard from "../components/CounterCard";
 import Footer from "../components/Footer";
-import { counters } from "../data/counters";
 
+import useGetCounters from "../hooks/useGetCounters";
 export default function Home() {
+  const { counters, loading } = useGetCounters();
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
@@ -96,14 +97,20 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {counters.map((counter) => (
-            <CounterCard
-              key={counter.id}
-              counter={counter}
-            />
-          ))}
-        </div>
+      
+{loading ? (
+  <p>Loading counters...</p>
+) : (
+  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    {counters.map((counter) => (
+      <CounterCard
+        key={counter._id}
+        counter={counter}
+      />
+    ))}
+  </div>
+)}
+
       </section>
 
       <Footer />

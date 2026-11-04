@@ -2,6 +2,10 @@ import {  Routes, Route } from "react-router-dom";
 import useGetCurrentUser from "./hooks/useGetCurrentUser";
 import { useSelector } from "react-redux";
 import ProtectedRoute from "./components/ProctedRoute";
+import StaffDashboard from "./pages/StaffDashboard";
+import StaffRoute from "./components/StaffRoute";
+import AdminRoute from "./components/AdminRoute";
+import AdminDashboard from "./pages/AdminDashboard";
 // import Navbar from "./components/Navbar";
 // import Footer from "./components/Footer";
 
@@ -10,6 +14,7 @@ import MyQueue from "./pages/MyQueue";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Signup from "./pages/Signup";
+
 
 function App() {
  const {  loading } = useGetCurrentUser();
@@ -35,9 +40,20 @@ function App() {
               <MyQueue />
               </ProtectedRoute>
               } />
+
+               <Route path="/admin-dashboard" element={
+                <AdminRoute>
+                <AdminDashboard />
+                </AdminRoute>} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="*" element={<NotFound />} />
+            <Route path="/queue" element={<MyQueue/>} />
+            <Route path="/staff-dashboard" element={
+              <StaffRoute>
+              <StaffDashboard/>
+              </StaffRoute>
+              } />
           </Routes>
         </div>
 

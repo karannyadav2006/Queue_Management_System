@@ -1,87 +1,145 @@
-import { Link } from "react-router-dom";
+import useGetMyQueue from "../hooks/useGetMyQueue";
 import {
-  Ticket,
   Clock,
+  CheckCircle,
   Users,
-  ArrowLeft,
-  Info,
+  Ticket,
 } from "lucide-react";
 
-function MyQueue() {
-  const hasActiveToken = false;
+const MyQueue = () => {
+  const { tokens, loading } = useGetMyQueue();
 
-  if (!hasActiveToken) {
+  if (loading) {
     return (
-      <main className="mx-auto flex min-h-[65vh] max-w-3xl items-center justify-center px-4 py-12">
-        <div className="w-full rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <Ticket size={32} />
-          </div>
+      <div className="min-h-screen flex items-center justify-center">
+        Loading your queue...
+      </div>
+    );
+  }
 
-          <h1 className="mt-5 text-2xl font-bold text-slate-900">
-            No Active Queue
-          </h1>
+  if (tokens.length === 0) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <Ticket size={50} className="text-blue-600" />
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
-            You haven't joined any queue yet. Select a counter
-            to get your token and track your turn.
-          </p>
+        <h2 className="text-2xl font-bold mt-4">
+          No Tokens Yet
+        </h2>
 
-          <Link
-            to="/"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            <ArrowLeft size={17} />
-            Explore Counters
-          </Link>
-        </div>
-      </main>
+        <p className="text-gray-500 mt-2">
+          You haven't generated any tokens.
+        </p>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold">My Queue</h1>
+    <div className="min-h-screen bg-slate-100 p-6">
 
-      <div className="mt-6 rounded-2xl border bg-white p-6">
-        <p className="text-sm text-slate-500">Fee Counter</p>
+      <div className="max-w-5xl mx-auto">
 
-        <h2 className="mt-2 text-4xl font-bold text-blue-600">
-          F-024
-        </h2>
+        <h1 className="text-3xl font-bold text-slate-800">
+          My Queue
+        </h1>
 
-        <p className="mt-2 text-sm text-green-700">
-          Waiting for your turn
+        <p className="text-slate-500 mt-2">
+          Track your tokens and waiting position.
         </p>
 
-        <div className="mt-6 grid grid-cols-2 gap-4">
-          <div className="rounded-xl bg-slate-50 p-4">
-            <Users className="text-blue-600" />
-            <p className="mt-3 text-sm text-slate-500">
-              Students ahead
-            </p>
-            <p className="text-2xl font-bold">7</p>
-          </div>
+        <div className="grid md:grid-cols-2 gap-6 mt-8">
 
-          <div className="rounded-xl bg-slate-50 p-4">
-            <Clock className="text-blue-600" />
-            <p className="mt-3 text-sm text-slate-500">
-              Estimated wait
-            </p>
-            <p className="text-2xl font-bold">21 min</p>
-          </div>
+          {tokens.map((token) => (
+
+            <div
+              key={token._id}
+              className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200"
+            >
+
+              <div className="flex justify-between items-center">
+
+                <h2 className="text-lg font-semibold">
+                  {token.counter?.name}
+                </h2>
+
+                <span
+                  className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    token.status === "Waiting"
+                      ? "bg-yellow-100 text-yellow-700"
+                      : token.status === "Serving"
+                      ? "bg-green-100 text-green-700"
+                      : token.status === "Completed"
+                      ? "bg-blue-100 text-blue-700"
+                      : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  {token.status}
+                </span>
+
+              </div>
+
+              <div className="mt-6 text-center bg-blue-50 rounded-xl p-6">
+
+                <p className="text-slate-500 text-sm">
+                  Your Token Number
+                </p>
+
+                <h1 className="text-4xl font-bold text-blue-700 mt-2">
+                  {token.tokenNumber}
+                </h1>
+
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 mt-6">
+
+                <div className="bg-slate-50 p-4 rounded-xl">
+
+                  <Users className="text-blue-600" />
+
+                  <p className="text-sm text-slate-500 mt-2">
+                    Queue Position
+                  </p>
+
+                  <h3 className="text-xl font-bold">
+                    {token.status === "Waiting"
+                      ? token.position
+                      : "-"}
+                  </h3>
+
+                </div>
+
+                <div className="bg-slate-50 p-4 rounded-xl">
+
+                  <Clock className="text-blue-600" />
+
+                  <p className="text-sm text-slate-500 mt-2">
+                    Currently Serving
+                  </p>
+
+                  <h3 className="text-xl font-bold">
+                    {token.servingToken || "-"}
+                  </h3>
+
+                </div>
+
+              </div>
+
+              {token.status === "Serving" && (
+                <div className="mt-5 bg-green-50 text-green-700 p-3 rounded-xl flex items-center gap-2">
+                  <CheckCircle size={20} />
+                  It's your turn! Please visit the counter.
+                </div>
+              )}
+
+            </div>
+
+          ))}
+
         </div>
 
-        <div className="mt-5 flex items-start gap-3 rounded-xl bg-blue-50 p-4 text-sm text-blue-800">
-          <Info size={19} className="shrink-0" />
-          <p>
-            Your queue information will update when the counter
-            calls the next token.
-          </p>
-        </div>
       </div>
-    </main>
+
+    </div>
   );
-}
+};
 
 export default MyQueue;

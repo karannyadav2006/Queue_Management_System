@@ -11,6 +11,15 @@ const counterSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+      prefix: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    nextTokenNumber: {
+  type: Number,
+  default: 1,
+},
 
     status: {
       type: String,

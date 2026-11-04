@@ -1,83 +1,151 @@
 
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { useState } from "react";
 import {
   Wallet,
   GraduationCap,
   Fingerprint,
   FileText,
-  Users,
   ArrowRight,
+  Clock,
 } from "lucide-react";
 
-const icons = {
-  wallet: Wallet,
-  graduation: GraduationCap,
-  fingerprint: Fingerprint,
-  file: FileText,
+// Counter name ke according icon aur colors
+const counterStyles = {
+  "Fee Counter": {
+    icon: Wallet,
+    iconBg: "bg-blue-100",
+    iconColor: "text-blue-600",
+  },
+
+  "Scholarship Section": {
+    icon: GraduationCap,
+    iconBg: "bg-purple-100",
+    iconColor: "text-purple-600",
+  },
+
+  "Biometric Counter": {
+    icon: Fingerprint,
+    iconBg: "bg-orange-100",
+    iconColor: "text-orange-600",
+  },
+
+  "Degree & Forms ": {
+    icon: FileText,
+    iconBg: "bg-emerald-100",
+    iconColor: "text-emerald-600",
+  },
 };
 
 export default function CounterCard({ counter }) {
-  const navigate = useNavigate();
-  const Icon = icons[counter.icon] || FileText;
-  const isOpen = counter.status === "Open";
+  const [loading, setLoading] = useState(false);
 
-  function handleGetToken() {
-    navigate(`/login?counter=${counter.id}`);
-  }
+  const navigate = useNavigate();
+
+  // Counter ke name se matching style find karna
+  const style = counterStyles[counter.name] || {
+    icon: FileText,
+    iconBg: "bg-slate-100",
+    iconColor: "text-slate-600",
+  };
+
+  const Icon = style.icon;
+
+  // Status check karna
+  const isOpen = counter.status?.toLowerCase() === "open";
+
+  // Get Token button click
+
+  const handleGetToken = async () => {
+    if (loading) return;
+
+    try {
+      setLoading(true);
+
+      const { data } = await axios.post(
+        `http://localhost:5000/api/tokens/${counter._id}`,
+        {},
+        {
+          withCredentials: true,
+        }
+      );
+
+      alert(`Your Token: ${data.token.tokenNumber}`);
+
+    } catch (error) {
+      alert(
+        error.response?.data?.message || "Token generation failed"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+  // function handleGetToken() {
+  //   if (!isOpen) return;
+
+  //   // MongoDB counter ki ID login page par bhejna
+  //   navigate(`/login?counter=${counter._id}`);
+  // }
 
   return (
-    <article className="flex h-full flex-col rounded-xl border border-slate-100 bg-white p-5 shadow-[0_5px_22px_rgba(15,23,42,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-lg sm:p-7">
-      <div className="flex items-start justify-between gap-3">
+    <article className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+
+      {/* Top section */}
+      <div className="mb-5 flex items-start justify-between">
+
+        {/* Icon */}
         <div
-          className={`flex h-[70px] w-[70px] items-center justify-center rounded-2xl ${counter.iconBg}`}
+          className={`flex h-14 w-14 items-center justify-center rounded-xl ${style.iconBg}`}
         >
-          <Icon size={34} strokeWidth={2} className={counter.iconColor} />
+          <Icon size={28} className={style.iconColor} />
         </div>
 
+        {/* Status */}
         <span
-          className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold ${
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
             isOpen
-              ? "bg-green-50 text-green-700"
-              : "bg-amber-50 text-amber-700"
+              ? "bg-green-100 text-green-700"
+              : "bg-red-100 text-red-700"
           }`}
         >
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${
-              isOpen ? "bg-green-600" : "bg-amber-500"
-            }`}
-          />
-          {counter.status}
+          {isOpen ? "● Open" : "● Closed"}
         </span>
       </div>
 
-      <h2 className="mt-4 text-xl font-bold leading-snug tracking-tight text-slate-900">
-        {counter.name}
-      </h2>
+      {/* Counter details */}
+      <div className="flex-1">
 
-      <p className="mt-2 min-h-[48px] text-base leading-6 text-slate-500">
-        {counter.description}
-      </p>
+        <h3 className="mb-2 text-xl font-bold text-slate-800">
+          {counter.name}
+        </h3>
 
-      <div className="mt-4 border-t border-slate-100 pt-4">
-        <div className="flex items-center gap-3 text-sm text-slate-500">
-          <Users size={20} strokeWidth={2.5} />
-          Currently waiting
-        </div>
-
-        <p className="mt-1 pl-9 text-xl font-bold text-slate-900">
-          {counter.waiting} students
+        <p className="min-h-12 text-sm leading-6 text-slate-500">
+          {counter.description}
         </p>
+
       </div>
 
+      {/* Waiting information */}
+      <div className="my-5 flex items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-500">
+        <Clock size={17} />
+        <span>Queue information coming soon</span>
+      </div>
+
+      {/* Get Token button */}
       <button
-        type="button"
         onClick={handleGetToken}
-        disabled={!isOpen}
-        className="mt-4 flex w-full items-center justify-center gap-3 rounded-lg bg-blue-600 px-4 py-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+        disabled={!isOpen || loading}
+        className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition-all ${
+          isOpen
+            ? "bg-blue-600 text-white hover:bg-blue-700"
+            : "cursor-not-allowed bg-slate-200 text-slate-400"
+        }`}
       >
-        Get Token
-        <ArrowRight size={19} />
+        {loading ? "Generating..." : "Get Token"}
+        <ArrowRight size={18} />
       </button>
+
     </article>
   );
 }

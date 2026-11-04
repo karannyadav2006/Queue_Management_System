@@ -17,6 +17,17 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    role: {
+  type: String,
+  enum: ["student", "staff", "admin"],
+  default: "student",
+},
+
+assignedCounter: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Counter",
+  default: null,
+},
   },
   { timestamps: true }
 );
