@@ -160,3 +160,83 @@ export const assignStaffCounter = async (req, res) => {
     });
   }
 };
+// Admin Queue Monitor
+export const getQueueMonitor = async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const todayFilter = {
+      createdAt: {
+        $gte: today,
+        $lt: tomorrow,
+      },
+    };
+
+    const [
+      waitingTokens,
+      servingTokens,
+      completedTokens,
+      skippedTokens,
+      activeTokens,
+      recentHistory,
+    ] = await Promise.all([
+      Token.countDocuments({
+        ...todayFilter,
+        status: "Waiting",
+      }),
+
+      Token.countDocuments({
+        ...todayFilter,
+        status: "Serving",
+      }),
+
+      Token.countDocuments({
+        ...todayFilter,
+        status: "Completed",
+      }),
+
+      Token.countDocuments({
+        ...todayFilter,
+        status: "Skipped",
+      }),
+
+      Token.find({
+        status: { $in: ["Waiting", "Serving"] },
+      })
+        .populate("user", "name email")
+        .populate("counter", "name prefix")
+        .sort({ createdAt: 1 }),
+
+      Token.find({
+        ...todayFilter,
+        status: { $in: ["Completed", "Skipped"] },
+      })
+        .populate("user", "name email")
+        .populate("counter", "name prefix")
+        .sort({ updatedAt: -1 })
+        .limit(50),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      stats: {
+        waitingTokens,
+        servingTokens,
+        completedTokens,
+        skippedTokens,
+      },
+      activeTokens,
+      recentHistory,
+    });
+  } catch (error) {
+    console.log("Queue Monitor Error:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch queue monitor data",
+    });
+  }
+};

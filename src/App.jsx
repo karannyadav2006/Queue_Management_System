@@ -6,6 +6,7 @@ import StaffDashboard from "./pages/StaffDashboard";
 import StaffRoute from "./components/StaffRoute";
 import AdminRoute from "./components/AdminRoute";
 import AdminDashboard from "./pages/AdminDashboard";
+import CounterManagement from "./components/admin/CounterManagement";
 // import Navbar from "./components/Navbar";
 // import Footer from "./components/Footer";
 

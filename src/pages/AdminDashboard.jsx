@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import axios from "axios";
+import CounterManagement from "../components/admin/CounterManagement";
+import StaffManagement from "../components/admin/StaffManagement";
+import QueueMonitor from "../components/admin/QueueMonitor";
 
 import {
   Menu,
@@ -232,16 +235,11 @@ const AdminDashboard = () => {
             </>
           )}
 
-          {activeTab !== "Overview" && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-              <h2 className="text-xl font-bold text-slate-800">
-                {activeTab}
-              </h2>
-              <p className="mt-2 text-sm text-slate-500">
-                This section will be connected next.
-              </p>
-            </div>
-          )}
+         {activeTab === "Counters" && <CounterManagement />}
+
+{activeTab === "Staff" && <StaffManagement />}
+
+{activeTab === "Queue Monitor" && <QueueMonitor />}
         </div>
       </main>
     </div>

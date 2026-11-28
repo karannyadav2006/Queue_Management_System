@@ -7,7 +7,8 @@ import {
   getDashboardStats,
    getAllStaff,
   createStaff,
-  assignStaffCounter
+  assignStaffCounter,
+  getQueueMonitor
 } from "../controllers/adminController.js";
 
 const router = express.Router();
@@ -17,6 +18,7 @@ router.get(
   isAuth,
   isAdmin,
   getDashboardStats
+   
 );
 // Staff Management
 router.get("/staff", isAuth, isAdmin, getAllStaff);
@@ -28,6 +30,12 @@ router.patch(
   isAuth,
   isAdmin,
   assignStaffCounter
+);
+router.get(
+  "/queue-monitor",
+  isAuth,
+  isAdmin,
+  getQueueMonitor
 );
 
 export default router;

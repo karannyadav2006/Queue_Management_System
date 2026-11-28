@@ -3,6 +3,7 @@ import { Clock3, UsersRound, ShieldCheck } from "lucide-react";
 import Navbar from "../components/Navbar";
 import CounterCard from "../components/CounterCard";
 import Footer from "../components/Footer";
+import logo from "../assets/university_logo.png";
 
 import useGetCounters from "../hooks/useGetCounters";
 export default function Home() {
@@ -17,9 +18,10 @@ export default function Home() {
           className="absolute inset-0 -z-20 bg-cover bg-center"
           style={{
             backgroundImage:
-              "url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=85')",
+              `url(${logo})`,
           }}
         />
+        
 
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#091b39] via-[#0b2042]/95 to-[#0b2042]/25" />
 

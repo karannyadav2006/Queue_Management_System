@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Layers, Mail, Lock } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 
 function Login() {
+  const navigate=useNavigate();
   const [searchParams] = useSearchParams();
   const counterId = searchParams.get("counter");
 
@@ -12,24 +14,26 @@ function Login() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
-  const handleSubmit = async(e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-try {
-  const response=await axios.post("http://localhost:5000/api/auth/login",{
-  email,
-  password
-},{withCredentials:true})
- console.log("Login Response:", response.data);
+    try {
+      const response = await axios.post("http://localhost:5000/api/auth/login", {
+        email,
+        password
+      }, { withCredentials: true })
+      console.log("Login Response:", response.data);
 
-    setMessage(response.data.message || "Login successful!");
-} catch (error) {
-   console.log("Login Error:", error);
+      setMessage(response.data.message || "Login successful!");
+      navigate("/");
 
-    setMessage(
-      error.response?.data?.message || "Login failed")
-  
-}
-   
+    } catch (error) {
+      console.log("Login Error:", error);
+
+      setMessage(
+        error.response?.data?.message || "Login failed")
+
+    }
+
   };
 
   return (
@@ -119,11 +123,11 @@ try {
         <p className="mt-6 text-center text-sm text-slate-500">
           New student?{" "}
           <Link
-    to="/signup"
-    className="font-semibold text-blue-600 hover:text-blue-700"
-  >
-    Create an account
-  </Link>
+            to="/signup"
+            className="font-semibold text-blue-600 hover:text-blue-700"
+          >
+            Create an account
+          </Link>
         </p>
       </div>
     </main>
